@@ -58,23 +58,56 @@ class TestProductSku(TransactionCase):
         self.assertEqual(product.department_id, self.pets)
         self.assertEqual(product.territory_id, self.territory)
         self.assertEqual(product.unique_number, "0001")
-        self.assertEqual(product.sku_base, "0130001")
+        self.assertEqual(product.sku_base, "01.3.0001")
         self.assertEqual(
             sorted(product.product_variant_ids.mapped("default_code")),
-            ["013000100202", "013000100203", "013000100502", "013000100503"],
+            ["01.3.0001.002.02.1", "01.3.0001.002.03.1", "01.3.0001.005.02.1", "01.3.0001.005.03.1"],
         )
         self.assertFalse(product.product_variant_ids.filtered("barcode"))
 
     def test_no_colour_no_size(self):
         product = self._create_product()
-        self.assertEqual(product.default_code, "013000100000")
+        self.assertEqual(product.default_code, "01.3.0001.000.00.1")
+
+    def test_kit_boxes(self):
+        product = self._create_product()
+        parts = self.env["product.product"].create([{"name": f"Part {i}"} for i in range(3)])
+        self.assertTrue(product.default_code.endswith(".1"), "not a kit")
+        bom = self.env["mrp.bom"].create({
+            "product_tmpl_id": product.id, "type": "phantom",
+            "bom_line_ids": [Command.create({"product_id": parts[0].id, "product_qty": 5})],
+        })
+        self.assertEqual(product.default_code, "01.3.0001.000.00.1", "one component")
+        bom.bom_line_ids = [Command.create({"product_id": p.id}) for p in parts[1:]]
+        self.assertEqual(product.default_code, "01.3.0001.000.00.3")
+        bom.type = "normal"
+        self.assertEqual(product.default_code, "01.3.0001.000.00.1", "only kits count")
+
+    def test_next_number_skips_typed_references(self):
+        self.env["product.product"].create({"name": "Typed", "default_code": "01.3.0001.000.00.1"})
+        self.assertEqual(self._create_product().unique_number, "0002")
+
+    def test_taken_sku_moves_to_next_number(self):
+        first = self._create_product()
+        other = self._create_product()
+        self.assertEqual(other.unique_number, "0002")
+        # a reference typed by hand on the first product
+        first.product_variant_id.default_code = "01.3.0002.002.00.1"
+        # Navy (005) is free: the number stays
+        other.attribute_line_ids = [Command.create({"attribute_id": self.colour.id, "value_ids": [Command.set(self.colour.value_ids[1].ids)]})]
+        self.assertEqual(other.unique_number, "0002")
+        self.assertEqual(other.default_code, "01.3.0002.005.00.1")
+        # Black (002) would give the typed reference: next number
+        other.attribute_line_ids.value_ids = self.colour.value_ids[0]
+        self.assertEqual(other.unique_number, "0003")
+        self.assertEqual(other.default_code, "01.3.0003.002.00.1")
 
     def test_territory_version(self):
         product = self._create_product()
-        self.assertEqual(product.default_code, "013000100000")
+        self.assertEqual(product.default_code, "01.3.0001.000.00.1")
         # A version for another territory keeps the unique number.
         version = self._create_product(territory_id=self.territory_eu.id, unique_number="0001")
-        self.assertEqual(version.default_code, "023000100000")
+        self.assertEqual(version.default_code, "02.3.0001.000.00.1")
         self.assertEqual(self.pets.next_unique_number, 2)
         with self.assertRaises(ValidationError):
             product.territory_id = self.territory_eu
@@ -104,7 +137,7 @@ class TestProductSku(TransactionCase):
         self.assertFalse(form.unique_number)
         # Another user saves a product in the same department meanwhile.
         self._create_product()
-        self.assertEqual(form.save().default_code, "013000800000")
+        self.assertEqual(form.save().default_code, "01.3.0008.000.00.1")
         self.assertEqual(self.pets.next_unique_number, 9)
 
     def test_manual_number_manager_only(self):
@@ -114,7 +147,7 @@ class TestProductSku(TransactionCase):
         with self.assertRaises(Exception), mute_logger("odoo.sql_db"), self.cr.savepoint():
             self._create_product(unique_number="0025")
         product.with_user(self.sku_manager).unique_number = "30"
-        self.assertEqual(product.default_code, "013003000000")
+        self.assertEqual(product.default_code, "01.3.0030.000.00.1")
         product_user = product.with_user(self.user)
         with self.assertRaises(AccessError):
             product_user.unique_number = "0031"
@@ -125,14 +158,14 @@ class TestProductSku(TransactionCase):
     def test_user_gets_number(self):
         product = self.env["product.template"].with_user(self.user).create(
             {"name": "X", "categ_id": self.harnesses.id})
-        self.assertEqual(product.default_code, "013000100000")
+        self.assertEqual(product.default_code, "01.3.0001.000.00.1")
 
     def test_category_without_department_gets_number_later(self):
         misc = self.env["product.category"].create({"name": "Misc"})
         product = self._create_product(categ_id=misc.id)
         self.assertFalse(product.unique_number)
         product.with_user(self.user).categ_id = self.harnesses
-        self.assertEqual(product.default_code, "013000100000")
+        self.assertEqual(product.default_code, "01.3.0001.000.00.1")
 
     def test_sku_is_frozen(self):
         product = self._create_product(attribute_line_ids=[
@@ -150,7 +183,7 @@ class TestProductSku(TransactionCase):
             self.pets.department_code = "5"
         # Unused codes can still change.
         self.colour.value_ids[1].sku_code = "011"
-        self.assertEqual(product.default_code, "013000100200")
+        self.assertEqual(product.default_code, "01.3.0001.002.00.1")
 
     def test_other_variant_attribute_blocked(self):
         with self.assertRaises(ValidationError):
@@ -166,7 +199,7 @@ class TestProductSku(TransactionCase):
     def test_duplicate_sku_blocked(self):
         self._create_product()
         with self.assertRaises(ValidationError):
-            self.env["product.template"].create({"name": "Other", "default_code": "013000100000"})
+            self.env["product.template"].create({"name": "Other", "default_code": "01.3.0001.000.00.1"})
 
     def test_products_without_sku_keep_reference(self):
         service = self.env["product.template"].create({"name": "Delivery", "type": "service", "default_code": "DEL"})
@@ -209,8 +242,8 @@ class TestProductSku(TransactionCase):
         wizard.action_run()
 
         self.assertEqual(garden.department_code, "4")
-        self.assertEqual(old.product_variant_ids.default_code, "014000700502")
-        self.assertEqual(new.default_code, "014000800000", "continues after the old numbers")
+        self.assertEqual(old.product_variant_ids.default_code, "01.4.0007.005.02.1")
+        self.assertEqual(new.default_code, "01.4.0008.000.00.1", "continues after the old numbers")
         self.assertEqual(garden.next_unique_number, 9)
 
     def test_setup_wizard_rejects_mismatched_reference(self):

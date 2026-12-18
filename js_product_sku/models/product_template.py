@@ -17,7 +17,7 @@ class ProductTemplate(models.Model):
         help="Next number of the department, assigned when the product is saved.")
     sku_base = fields.Char(
         string="SKU Base", compute="_compute_sku_base", store=True, index=True,
-        help="Territory + department + unique number: the first 7 digits of each variant SKU.")
+        help="Territory + department + unique number: the start of each variant SKU (TT.D.UUUU).")
 
     _unique_number_uniq = models.Constraint(
         "unique(territory_id, department_id, unique_number)",
@@ -33,7 +33,7 @@ class ProductTemplate(models.Model):
     def _compute_sku_base(self):
         for template in self:
             parts = (template.territory_id.code, template.department_id.department_code, template.unique_number)
-            template.sku_base = "".join(parts) if all(parts) else False
+            template.sku_base = ".".join(parts) if all(parts) else False
 
     @api.onchange("default_code")
     def _onchange_default_code_sku(self):

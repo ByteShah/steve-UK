@@ -5,17 +5,29 @@ from odoo.exceptions import ValidationError
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
-    # SKU = TT D UUUU CCC SS. Products without an SKU base keep what was typed in.
+    # SKU = TT.D.UUUU.CCC.SS.P (P = number of products in the kit, 1 if not a kit). Products without an SKU base keep what was typed in.
     default_code = fields.Char(compute="_compute_sku_code", store=True, readonly=False, tracking=True)
 
     @api.depends(
         "product_tmpl_id.sku_base",
+        "product_tmpl_id.bom_ids.type",
+        "product_tmpl_id.bom_ids.product_id",
+        "product_tmpl_id.bom_ids.bom_line_ids",
         "product_template_attribute_value_ids.product_attribute_value_id.sku_code",
         "product_template_attribute_value_ids.attribute_id.sku_part",
     )
     def _compute_sku_code(self):
-        for product in self.filtered("product_tmpl_id.sku_base"):
-            product.default_code = product._get_generated_sku()
+        for template in self.filtered("product_tmpl_id.sku_base").product_tmpl_id:
+            variants = self.filtered(lambda p: p.product_tmpl_id == template)
+            codes = [variant._get_generated_sku() for variant in variants]
+            # An SKU already used by another product: move to the department's next free number.
+            if self.with_context(active_test=False).search_count(
+                    [("default_code", "in", codes), ("product_tmpl_id", "!=", template.id)], limit=1):
+                number = self.env["product.category"]._reserve_unique_numbers([(template.department_id, False)])[0]
+                template.sudo().unique_number = number
+                codes = [variant._get_generated_sku() for variant in variants]
+            for variant, code in zip(variants, codes):
+                variant.default_code = code
 
     def _get_generated_sku(self):
         self.ensure_one()
@@ -26,7 +38,9 @@ class ProductProduct(models.Model):
             for ptav in self.product_template_attribute_value_ids
             if ptav.attribute_id.sku_part
         }
-        return f"{self.product_tmpl_id.sku_base}{codes.get('colour') or '000'}{codes.get('size') or '00'}"
+        kit = self.env["mrp.bom"]._bom_find(self, bom_type="phantom")[self]
+        boxes = min(len(kit.bom_line_ids) or 1, 9)
+        return f"{self.product_tmpl_id.sku_base}.{codes.get('colour') or '000'}.{codes.get('size') or '00'}.{boxes}"
 
     def _get_sku_change_warning(self, new_code):
         sku = self._get_generated_sku()

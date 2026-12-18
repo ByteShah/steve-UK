@@ -75,9 +75,19 @@ class ProductCategory(models.Model):
             if number and number.isdigit():
                 next_numbers[dept_id] = max(next_numbers[dept_id], int(number) + 1)
 
+        # Numbers already inside a reference (typed by hand, for instance) are skipped.
+        used = {}
+        for dept in departments:
+            self.env.cr.execute(
+                "SELECT split_part(default_code, '.', 3) FROM product_product WHERE default_code LIKE %s",
+                [f"__.{dept.department_code}.%"])
+            used[dept.id] = {code for (code,) in self.env.cr.fetchall()}
+
         result = []
         for dept_id, number in rows:
             if not number:
+                while f"{next_numbers[dept_id]:04d}" in used[dept_id] and next_numbers[dept_id] <= MAX_UNIQUE_NUMBER:
+                    next_numbers[dept_id] += 1
                 number = f"{next_numbers[dept_id]:04d}"
                 next_numbers[dept_id] += 1
             result.append(number)

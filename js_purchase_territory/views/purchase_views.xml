@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_territory" model="ir.ui.view">
+        <field name="name">purchase.order.form.territory</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="payment_term_id" position="after">
+                <field name="territory_id" options="{'no_create': True, 'no_open': True}"
+                       readonly="invoice_status == 'invoiced' or locked"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="purchase_order_tree_territory" model="ir.ui.view">
+        <field name="name">purchase.order.list.territory</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="territory_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_filter_territory" model="ir.ui.view">
+        <field name="name">purchase.order.search.territory</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="territory_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

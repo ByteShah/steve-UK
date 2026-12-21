@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_territory_purchase_manager,product.territory purchase manager,js_product_sku.model_product_territory,purchase.group_purchase_manager,1,1,1,0
+access_product_territory_account_manager,product.territory account manager,js_product_sku.model_product_territory,account.group_account_manager,1,1,1,0

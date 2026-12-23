@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_move_in_transit_list" model="ir.ui.view">
+        <field name="name">stock.move.in.transit.list</field>
+        <field name="model">stock.move</field>
+        <field name="arch" type="xml">
+            <list string="In Transit" create="0" delete="0" edit="0">
+                <field name="product_id"/>
+                <field name="vendor_id"/>
+                <field name="purchase_order_id"/>
+                <field name="picking_id"/>
+                <field name="shipped_qty" sum="Total in transit"/>
+                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="expected_arrival"/>
+                <field name="tracking_ref"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="stock_move_in_transit_search" model="ir.ui.view">
+        <field name="name">stock.move.in.transit.search</field>
+        <field name="model">stock.move</field>
+        <field name="arch" type="xml">
+            <search string="In Transit">
+                <field name="product_id"/>
+                <field name="vendor_id"/>
+                <field name="picking_id"/>
+                <field name="tracking_ref"/>
+                <group>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'vendor_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_expected" string="Expected Arrival" context="{'group_by': 'expected_arrival:week'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="stock_move_in_transit_action" model="ir.actions.act_window">
+        <field name="name">In Transit</field>
+        <field name="res_model">stock.move</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="stock_move_in_transit_list"/>
+        <field name="search_view_id" ref="stock_move_in_transit_search"/>
+        <field name="domain">[('shipped_qty', '>', 0), ('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available')), ('picking_type_id.code', '=', 'incoming'), ('purchase_line_id', '!=', False)]</field>
+        <field name="context">{'search_default_group_vendor': 1}</field>
+    </record>
+
+    <menuitem id="menu_in_transit" name="In Transit" parent="stock.menu_warehouse_report"
+              action="stock_move_in_transit_action" sequence="235"/>
+</odoo>

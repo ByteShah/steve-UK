@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 DEFAULT_CHANNELS = ("Amazon", "Shopify")
 
@@ -23,7 +24,19 @@ class SalesChannel(models.Model):
         compute="_compute_default_accounts", store=True, readonly=False, precompute=True,
         help="Payments of this channel are posted here until the payout reaches the bank. Filled with the company's own outstanding receipts account, change it if the channel needs another one.")
 
+    stock_location_id = fields.Many2one(
+        "stock.location", string="Stock Location", check_company=True, index="btree_not_null",
+        domain="[('usage', '=', 'internal')]",
+        help="Sales orders of this channel are delivered from this location (and its children) only. "
+             "Create it under the warehouse stock location, for example WH/Stock/Amazon. Leave empty to use the warehouse stock as usual.")
+
     _name_company_uniq = models.Constraint("UNIQUE (name, company_id)", "This sales channel already exists.")
+
+    @api.constrains("stock_location_id")
+    def _check_stock_location(self):
+        for channel in self:
+            if channel.stock_location_id and channel.stock_location_id.usage != "internal":
+                raise ValidationError(_("The stock location of a sales channel must be an internal location."))
 
     @api.model
     def _default_accounts(self, company):

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_tree_transient" model="ir.ui.view">
+        <field name="name">product.template.list.transient</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_stock_product_template_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='virtual_available']" position="after">
+                <field name="awaiting_shipment_qty" invisible="not show_on_hand_qty_status_button" optional="show"
+                       groups="stock.group_stock_user" sum="Total Awaiting Shipment"/>
+                <field name="transient_qty" invisible="not show_on_hand_qty_status_button" optional="show"
+                       groups="stock.group_stock_user" sum="Total Transient"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_product_stock_tree_transient" model="ir.ui.view">
+        <field name="name">product.product.stock.list.transient</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="stock.product_product_stock_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='virtual_available']" position="after">
+                <field name="awaiting_shipment_qty" optional="show" sum="Total Awaiting Shipment"/>
+                <field name="transient_qty" optional="show" sum="Total Transient"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_form_transient" model="ir.ui.view">
+        <field name="name">product.template.form.transient</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.view_template_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//span[@name='uom_span']/.." position="after">
+                <label for="awaiting_shipment_qty" class="oe_inline" invisible="not is_storable or not product_variant_id" groups="stock.group_stock_user"/>
+                <div class="o_row" invisible="not is_storable or not product_variant_id" groups="stock.group_stock_user">
+                    <field name="awaiting_shipment_qty" readonly="1" style="max-width: fit-content;"/>
+                </div>
+                <label for="transient_qty" class="oe_inline" invisible="not is_storable or not product_variant_id" groups="stock.group_stock_user"/>
+                <div class="o_row" invisible="not is_storable or not product_variant_id" groups="stock.group_stock_user">
+                    <field name="transient_qty" readonly="1" style="max-width: fit-content;"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

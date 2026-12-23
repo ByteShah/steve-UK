@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_shipping" model="ir.ui.view">
+        <field name="name">stock.picking.form.shipping</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_confirm']" position="before">
+                <field name="is_purchase_receipt" invisible="1"/>
+                <button name="action_mark_shipped" string="Mark as Shipped" type="object"
+                        invisible="not is_purchase_receipt or state in ('draft', 'done', 'cancel')"
+                        groups="stock.group_stock_user"/>
+                <button name="action_undo_shipped" string="Undo Shipped" type="object"
+                        invisible="not shipping_state or shipping_state == 'not_shipped'"
+                        groups="stock.group_stock_manager"
+                        confirm="Clear all shipped quantities of this receipt?"/>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="shipping_state" widget="badge" invisible="not shipping_state"
+                       decoration-warning="shipping_state == 'partial'"
+                       decoration-success="shipping_state == 'shipped'"/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list/field[@name='description_picking']" position="after">
+                <field name="shipped_qty" readonly="1" string="Shipped" optional="show"
+                       column_invisible="not parent.is_purchase_receipt"/>
+                <field name="expected_arrival" readonly="1" optional="show"
+                       column_invisible="not parent.is_purchase_receipt"/>
+                <field name="tracking_ref" readonly="1" optional="show"
+                       column_invisible="not parent.is_purchase_receipt"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_shipping" model="ir.ui.view">
+        <field name="name">stock.picking.list.shipping</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="shipping_state" widget="badge" optional="show"
+                       decoration-warning="shipping_state == 'partial'"
+                       decoration-success="shipping_state == 'shipped'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_internal_search_shipping" model="ir.ui.view">
+        <field name="name">stock.picking.search.shipping</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='backorder']" position="after">
+                <separator/>
+                <filter name="not_shipped" string="Not Shipped" domain="[('shipping_state', '=', 'not_shipped')]"/>
+                <filter name="partially_shipped" string="Partially Shipped" domain="[('shipping_state', '=', 'partial')]"/>
+                <filter name="shipped" string="Shipped" domain="[('shipping_state', '=', 'shipped')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

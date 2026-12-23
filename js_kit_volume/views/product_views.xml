@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_kit_dimensions" model="ir.ui.view">
+        <field name="name">product.template.form.kit.dimensions</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='volume']" position="attributes">
+                <attribute name="readonly">is_kit_dimensions</attribute>
+            </xpath>
+            <xpath expr="//field[@name='volume']" position="after">
+                <field name="is_kit_dimensions" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='weight']" position="attributes">
+                <attribute name="readonly">is_kit_dimensions</attribute>
+            </xpath>
+            <xpath expr="//div[@name='volume']" position="after">
+                <div class="text-muted" invisible="not is_kit_dimensions" colspan="2">
+                    Volume and weight are calculated from the kit components.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_variant_easy_edit_kit_dimensions" model="ir.ui.view">
+        <field name="name">product.product.easy.edit.kit.dimensions</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_variant_easy_edit_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='volume']" position="attributes">
+                <attribute name="readonly">is_kit_dimensions</attribute>
+            </xpath>
+            <xpath expr="//field[@name='volume']" position="after">
+                <field name="is_kit_dimensions" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='weight']" position="attributes">
+                <attribute name="readonly">is_kit_dimensions</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

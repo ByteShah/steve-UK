@@ -10,12 +10,14 @@
   whose receivable line is posted to the channel's Receivable account.
 * When the invoice is paid, the payment is posted to the channel's Outstanding Receipts account,
   whatever the payment method. Without a channel the payment method's account is used as before.
+* A channel can have its own Stock Location: the delivery of a sales order of that channel takes stock only from that
+  location (and its children), so each channel has its own stock. Without a Stock Location nothing changes.
 """,
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "category": "Sales/Sales",
     "author": "Jaimin Shah",
     "license": "LGPL-3",
-    "depends": ["sale", "account"],
+    "depends": ["sale", "account", "sale_stock"],
     "post_init_hook": "post_init_hook",
     "data": [
         "security/sales_channel_security.xml",

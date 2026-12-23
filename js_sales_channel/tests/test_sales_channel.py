@@ -156,3 +156,76 @@ class TestSalesChannel(AccountTestInvoicingCommon):
         credit_note = invoice._reverse_moves([{"invoice_date": invoice.invoice_date}])
         self.assertEqual(credit_note.sales_channel_id, self.amazon)
         self.assertEqual(self._receivable_account(credit_note), self.amazon_receivable)
+
+
+@tagged("post_install", "-at_install")
+class TestChannelStockLocation(AccountTestInvoicingCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
+        stock = cls.warehouse.lot_stock_id
+        cls.amazon_loc = cls.env["stock.location"].create({"name": "Amazon", "location_id": stock.id})
+        cls.flipkart_loc = cls.env["stock.location"].create({"name": "Flipkart", "location_id": stock.id})
+        cls.amazon = cls.env["sales.channel"].create({"name": "Amazon Stock", "stock_location_id": cls.amazon_loc.id})
+        cls.flipkart = cls.env["sales.channel"].create({"name": "Flipkart", "stock_location_id": cls.flipkart_loc.id})
+        cls.plain = cls.env["sales.channel"].create({"name": "No location channel"})
+        cls.product = cls.env["product.product"].create({"name": "Channel Product", "is_storable": True, "type": "consu", "list_price": 10})
+        cls.quant = cls.env["stock.quant"]
+        cls.quant._update_available_quantity(cls.product, cls.amazon_loc, 6)
+        cls.quant._update_available_quantity(cls.product, cls.flipkart_loc, 8)
+        cls.quant._update_available_quantity(cls.product, stock, 5)
+        cls.customer = cls.env["res.partner"].create({"name": "Channel Customer"})
+
+    def _sell(self, channel, qty):
+        order = self.env["sale.order"].sudo().create({
+            "partner_id": self.customer.id, "warehouse_id": self.warehouse.id, "channel_id": channel.id if channel else False,
+            "order_line": [(0, 0, {"product_id": self.product.id, "product_uom_qty": qty})]})
+        order.action_confirm()
+        return order
+
+    def _qty(self, location):
+        return self.quant._get_available_quantity(self.product, location)
+
+    def test_sale_takes_stock_only_from_the_channel_location(self):
+        order = self._sell(self.amazon, 4)
+        moves = order.picking_ids.move_ids
+        self.assertEqual(moves.move_line_ids.location_id, self.amazon_loc)
+        self.assertEqual(self._qty(self.amazon_loc), 2)
+        self.assertEqual(self._qty(self.flipkart_loc), 8)
+        self.assertEqual(self._qty(self.warehouse.lot_stock_id), 19 - 4)  # children are included in the parent total
+
+    def test_each_channel_has_its_own_stock(self):
+        self._sell(self.amazon, 2)
+        self._sell(self.flipkart, 3)
+        self.assertEqual(self._qty(self.amazon_loc), 4)
+        self.assertEqual(self._qty(self.flipkart_loc), 5)
+
+    def test_empty_channel_location_waits_and_does_not_take_other_stock(self):
+        order = self._sell(self.amazon, 10)  # only 6 at Amazon
+        move = order.picking_ids.move_ids
+        self.assertEqual(move.state, "partially_available")
+        self.assertEqual(move.quantity, 6)
+        self.assertEqual(self._qty(self.flipkart_loc), 8)
+
+    def test_channel_without_location_or_no_channel_works_as_before(self):
+        for channel in (self.plain, False):
+            order = self._sell(channel, 1)
+            self.assertEqual(order.picking_ids.move_ids.location_id, self.warehouse.lot_stock_id)
+
+    def test_location_must_be_internal(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        with self.assertRaises(Exception):
+            self.env["sales.channel"].create({"name": "Bad", "stock_location_id": customers.id}).flush_recordset()
+
+    def test_return_goes_back_to_the_channel_location(self):
+        order = self._sell(self.amazon, 4)
+        picking = order.picking_ids
+        picking.move_ids.picked = True
+        picking.button_validate()
+        self.assertEqual(picking.state, "done")
+        wizard = self.env["stock.return.picking"].with_context(active_id=picking.id, active_model="stock.picking").create({})
+        wizard.product_return_moves.quantity = 4
+        returned = self.env["stock.picking"].browse(wizard.action_create_returns()["res_id"])
+        self.assertEqual(returned.location_dest_id, self.amazon_loc)

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_purchaseorder_batch_code" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//div[@id='informations']" position="after">
+            <div t-if="o.batch_code" class="mb-3">
+                <strong>Batch Code:</strong> <span t-field="o.batch_code"/>
+                <div>
+                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=50' % o.batch_code.replace('/', '%2F')"
+                         alt="Batch code barcode" style="max-height: 50px;"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+    <template id="report_purchasequotation_batch_code" inherit_id="purchase.report_purchasequotation_document">
+        <xpath expr="//div[hasclass('page')]/div[hasclass('oe_structure')][1]" position="after">
+            <div t-if="o.batch_code" class="mb-3">
+                <strong>Batch Code:</strong> <span t-field="o.batch_code"/>
+                <div>
+                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=50' % o.batch_code.replace('/', '%2F')"
+                         alt="Batch code barcode" style="max-height: 50px;"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

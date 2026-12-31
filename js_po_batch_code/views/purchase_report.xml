@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="report_purchaseorder_batch_code" inherit_id="purchase.report_purchaseorder_document">
+    <template id="report_purchaseorder_batch_code" inherit_id="purchase.report_purchaseorder_document" priority="20">
         <xpath expr="//div[@id='informations']" position="after">
             <div t-if="o.batch_code" class="mb-3">
                 <strong>Batch Code:</strong> <span t-field="o.batch_code"/>
@@ -44,7 +44,7 @@
     </template>
     <!-- The line table of the purchase order print: SKU, Description, Unit Price, Qty, Total Price, Unit CBM, Total CBM,
          SKU Barcode, EAN Code, EAN Barcode. A kit shows its components under it. -->
-    <template id="report_purchaseorder_cbm" inherit_id="purchase.report_purchaseorder_document">
+    <template id="report_purchaseorder_cbm" inherit_id="purchase.report_purchaseorder_document" priority="20">
         <xpath expr="//table[hasclass('o_main_table')]" position="before">
             <t t-set="bc_url" t-value="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s'"/>
         </xpath>
@@ -117,7 +117,7 @@
             </div>
         </xpath>
     </template>
-    <template id="report_purchasequotation_batch_code" inherit_id="purchase.report_purchasequotation_document">
+    <template id="report_purchasequotation_batch_code" inherit_id="purchase.report_purchasequotation_document" priority="20">
         <xpath expr="//div[hasclass('page')]/div[hasclass('oe_structure')][1]" position="after">
             <div t-if="o.batch_code" class="mb-3">
                 <strong>Batch Code:</strong> <span t-field="o.batch_code"/>

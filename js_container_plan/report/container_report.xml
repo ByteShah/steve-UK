@@ -52,7 +52,7 @@
         </t>
     </template>
     <!-- Max CBM (the container size) with the CBM of this order, boxed, at the top right beside the batch code -->
-    <template id="report_purchaseorder_max_cbm" inherit_id="purchase.report_purchaseorder_document">
+    <template id="report_purchaseorder_max_cbm" inherit_id="purchase.report_purchaseorder_document" priority="25">
         <xpath expr="//strong[text()='Order CBM:']/.." position="replace"/>
         <xpath expr="//div[@t-if='o.batch_code']" position="before">
             <div style="float: right; text-align: left; margin-bottom: 4px; page-break-inside: avoid;">

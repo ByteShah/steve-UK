@@ -14,10 +14,13 @@ Every variant gets a SKU in its Internal Reference::
 * SS   SKU code of the value of the attribute whose SKU Part is Size (00 if none)
 * P    number of components of the product's kit (Bill of Materials of type Kit), 1 if it is not a kit or has one component
 
+Every variant also has an EAN field (8, 12, 13 or 14 digits, unique) next to Barcode, shown on the product form, the lists
+and found by the product search. A wrong check digit gives a warning, not an error.
+
 Inventory > Configuration > SKU Setup sets the codes and gives existing products their SKU,
 keeping the numbers of old 9-digit references (D UUU CCC SS).
 """,
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "category": "Inventory/Inventory",
     "author": "Jaimin Shah",
     "license": "LGPL-3",

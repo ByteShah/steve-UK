@@ -10,7 +10,7 @@
 * Every order shows its packing status (Not Packed, Partly Packed, Fully Packed) and the container of each line.
 * One purchase order stays one order. Its lines may be in different containers; the rest stays open for the next one.
 """,
-    "version": "19.0.1.4.1",
+    "version": "19.0.1.4.2",
     "category": "Inventory/Purchase",
     "author": "Jaimin Shah",
     "license": "LGPL-3",

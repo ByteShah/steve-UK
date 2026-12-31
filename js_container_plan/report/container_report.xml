@@ -51,26 +51,18 @@
             </t>
         </t>
     </template>
-    <!-- Max CBM (the container size) with the CBM of this order, boxed, at the top right beside the batch code -->
+    <!-- Max CBM (the container size) and the CBM of this order in one line, at the right of the batch code -->
     <template id="report_purchaseorder_max_cbm" inherit_id="purchase.report_purchaseorder_document" priority="25">
         <xpath expr="//strong[text()='Order CBM:']/.." position="replace"/>
         <xpath expr="//div[@t-if='o.batch_code']" position="before">
-            <div style="float: right; text-align: left; margin-bottom: 4px; page-break-inside: avoid;">
-                <table style="border: 2px solid #333; border-collapse: collapse; margin-left: auto;">
-                    <tr>
-                        <td style="text-align: right; padding: 3px 8px 0 14px; white-space: nowrap;"><strong>MAX CBM :</strong></td>
-                        <td style="text-align: right; padding: 3px 14px 0 8px;"><span t-out="o.container_print_max_cbm" t-options='{"widget": "float", "precision": 2}'/></td>
-                    </tr>
-                    <tr>
-                        <td style="text-align: right; padding: 0 8px 3px 14px; white-space: nowrap;"><strong>ORDER CBM :</strong></td>
-                        <td style="text-align: right; padding: 0 14px 3px 8px;"><span t-out="o.total_cbm" t-options='{"widget": "float", "precision": 2}'/></td>
-                    </tr>
-                </table>
-                <div style="margin-top: 2px; white-space: nowrap;">(allow ±5% of 'Max CBM')</div>
+            <div style="float: right; white-space: nowrap; page-break-inside: avoid;">
+                <strong>MAX CBM :</strong> <span t-out="o.container_print_max_cbm" t-options='{"widget": "float", "precision": 2}'/>
+                <span style="margin-left: 24px;"/>
+                <strong>ORDER CBM :</strong> <span t-out="o.total_cbm" t-options='{"widget": "float", "precision": 2}'/>
             </div>
         </xpath>
         <xpath expr="//div[@t-if='o.batch_code']" position="after">
-            <div style="clear: both;"/>
+            <div style="clear: both; border-top: 1px solid #333; margin-bottom: 4px;"/>
         </xpath>
     </template>
 </odoo>

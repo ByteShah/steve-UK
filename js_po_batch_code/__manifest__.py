@@ -15,7 +15,7 @@
 * An order cannot be confirmed while a goods product (or a kit component) has no SKU or no EAN number.
 * Shown on the order form, the list and printed on the purchase order as text and barcode.
 """,
-    "version": "19.0.1.10.1",
+    "version": "19.0.1.11.1",
     "category": "Inventory/Purchase",
     "author": "Jaimin Shah",
     "license": "LGPL-3",

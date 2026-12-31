@@ -2,12 +2,10 @@
 <odoo>
     <template id="report_purchaseorder_batch_code" inherit_id="purchase.report_purchaseorder_document" priority="20">
         <xpath expr="//div[@id='informations']" position="after">
-            <div t-if="o.batch_code" class="mb-3">
+            <div t-if="o.batch_code" class="mb-2">
                 <strong>Batch Code:</strong> <span t-field="o.batch_code"/>
-                <div>
-                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=40' % o.batch_code.replace('/', '%2F')"
-                         alt="Batch code barcode" style="max-height: 36px;"/>
-                </div>
+                <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=40' % o.batch_code.replace('/', '%2F')"
+                     alt="Batch code barcode" style="height: 30px; width: 190px; margin-left: 14px; vertical-align: middle;"/>
             </div>
         </xpath>
         <!-- Incoterm and Port of Loading are printed beside the Payment Terms at the end of the order -->
@@ -24,8 +22,10 @@
                 <p class="m-0" t-out="'%02d' % (required_date.isocalendar()[0] % 100)"/>
             </div>
         </xpath>
-        <xpath expr="//strong[contains(text(), 'Payment Terms')]" position="replace">
-            <table style="margin-top: 2px; border-collapse: collapse;">
+        <!-- the terms stand to the left of the totals, where the page is empty -->
+        <xpath expr="//div[@id='total']/div[hasclass('col-4')]" position="before">
+            <div class="col-8 pt-4">
+                <table style="border-collapse: collapse;">
                 <tr>
                     <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">Port of Loading :</td>
                     <td style="padding: 2px 0;"><span t-field="o.port_of_loading"/></td>
@@ -39,7 +39,9 @@
                     <td style="padding: 2px 0;"><span t-field="o.payment_term_id"/></td>
                 </tr>
             </table>
+            </div>
         </xpath>
+        <xpath expr="//strong[contains(text(), 'Payment Terms')]" position="replace"/>
         <xpath expr="//span[@t-field='o.payment_term_id'][not(ancestor::table)]" position="replace"/>
     </template>
     <!-- The line table of the purchase order print: SKU, Description, Unit Price, Qty, Total Price, Unit CBM, Total CBM,

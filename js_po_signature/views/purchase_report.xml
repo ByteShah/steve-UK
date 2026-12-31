@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="report_purchaseorder_signatures" inherit_id="purchase.report_purchaseorder_document">
+    <template id="report_purchaseorder_signatures" inherit_id="purchase.report_purchaseorder_document" priority="30">
         <!-- the order that is sent for signature always reads Purchase Order, as the confirmed print does -->
         <xpath expr="//t[@t-set='layout_document_title']/t[1]" position="attributes">
             <attribute name="t-if">o.state in ['draft', 'sent', 'to approve'] and not o.env.context.get('po_sign_print')</attribute>

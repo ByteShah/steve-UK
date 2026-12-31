@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Incoterm of the PO template that Odoo does not have (it is replaced by DAP / DPU in Incoterms 2020) -->
+    <record id="incoterm_ddu" model="account.incoterms">
+        <field name="code">DDU</field>
+        <field name="name">DELIVERED DUTY UNPAID</field>
+    </record>
+
+    <!-- Payment terms of the PO template. The days run from the invoice date, which is entered
+         from the copy of the original Bill of Lading. -->
+    <record id="payment_term_deposit_bl10" model="account.payment.term">
+        <field name="name">30% Deposit ; balance 10 days after copy of original Bill of Lading</field>
+        <field name="line_ids" eval="[
+            Command.clear(),
+            Command.create({'value': 'percent', 'value_amount': 30.0, 'delay_type': 'days_after', 'nb_days': 0}),
+            Command.create({'value': 'percent', 'value_amount': 70.0, 'delay_type': 'days_after', 'nb_days': 10}),
+        ]"/>
+    </record>
+    <record id="payment_term_bl7" model="account.payment.term">
+        <field name="name">7 days after copy of original Bill of Lading</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'delay_type': 'days_after', 'nb_days': 7})]"/>
+    </record>
+    <record id="payment_term_bl14" model="account.payment.term">
+        <field name="name">14 days after copy of original Bill of Lading</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'delay_type': 'days_after', 'nb_days': 14})]"/>
+    </record>
+    <record id="payment_term_bl30" model="account.payment.term">
+        <field name="name">30 days after copy of original Bill of Lading</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'delay_type': 'days_after', 'nb_days': 30})]"/>
+    </record>
+    <record id="payment_term_bl60" model="account.payment.term">
+        <field name="name">60 days after copy of original Bill of Lading</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'delay_type': 'days_after', 'nb_days': 60})]"/>
+    </record>
+</odoo>

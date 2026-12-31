@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_po_terms" model="ir.ui.view">
+        <field name="name">stock.picking.form.po.terms</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="after">
+                <field name="po_payment_term_id" invisible="not purchase_id"/>
+                <field name="po_incoterm_id" invisible="not purchase_id"/>
+                <field name="po_port_of_loading" invisible="not po_port_of_loading"/>
+                <field name="purchase_id" invisible="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

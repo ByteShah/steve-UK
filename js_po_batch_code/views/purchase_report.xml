@@ -24,8 +24,10 @@
                 <p class="m-0" t-out="'%02d' % (required_date.isocalendar()[0] % 100)"/>
             </div>
         </xpath>
-        <xpath expr="//strong[contains(text(), 'Payment Terms')]" position="replace">
-            <table style="margin-top: 2px; border-collapse: collapse;">
+        <!-- the terms stand to the left of the totals, where the page is empty -->
+        <xpath expr="//div[@id='total']/div[hasclass('col-4')]" position="before">
+            <div class="col-8 pt-4">
+                <table style="border-collapse: collapse;">
                 <tr>
                     <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">Port of Loading :</td>
                     <td style="padding: 2px 0;"><span t-field="o.port_of_loading"/></td>
@@ -39,7 +41,9 @@
                     <td style="padding: 2px 0;"><span t-field="o.payment_term_id"/></td>
                 </tr>
             </table>
+            </div>
         </xpath>
+        <xpath expr="//strong[contains(text(), 'Payment Terms')]" position="replace"/>
         <xpath expr="//span[@t-field='o.payment_term_id'][not(ancestor::table)]" position="replace"/>
     </template>
     <!-- The line table of the purchase order print: SKU, Description, Unit Price, Qty, Total Price, Unit CBM, Total CBM,

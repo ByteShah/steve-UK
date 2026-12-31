@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_plan_container_user,plan.container user,model_plan_container,purchase.group_purchase_user,1,1,1,0
+access_plan_container_manager,plan.container manager,model_plan_container,purchase.group_purchase_manager,1,1,1,1
+access_plan_container_line_user,plan.container.line user,model_plan_container_line,purchase.group_purchase_user,1,1,1,1
+access_plan_container_stock,plan.container stock read,model_plan_container,stock.group_stock_user,1,0,0,0
+access_plan_container_line_stock,plan.container.line stock read,model_plan_container_line,stock.group_stock_user,1,0,0,0
+access_plan_container_fill,plan.container.fill,model_plan_container_fill,purchase.group_purchase_user,1,1,1,1
+access_plan_container_fill_line,plan.container.fill.line,model_plan_container_fill_line,purchase.group_purchase_user,1,1,1,1

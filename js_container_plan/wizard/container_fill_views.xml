@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="plan_container_fill_view_form" model="ir.ui.view">
+        <field name="name">plan.container.fill.form</field>
+        <field name="model">plan.container.fill</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="container_id"/>
+                        <label for="free_volume"/>
+                        <div class="o_row"><field name="free_volume"/><field name="volume_uom_name"/></div>
+                    </group>
+                    <group>
+                        <label for="new_volume"/>
+                        <div class="o_row"><field name="new_volume"/><field name="volume_uom_name"/></div>
+                        <label for="left_volume"/>
+                        <div class="o_row"><field name="left_volume" decoration-danger="left_volume &lt; 0"/><field name="volume_uom_name"/></div>
+                    </group>
+                </group>
+                <p class="text-muted">Oldest order first. The proposal loads whole lines while they fit, then a part of the first line that does not fit,
+                    then any later line that still fits the gap. Change "Load Now" to adjust.</p>
+                <div class="alert alert-warning" role="alert" invisible="not no_volume_count">
+                    <field name="no_volume_count" class="oe_inline"/> open purchase lines are not listed because their product has no volume.
+                    Enter the volume on the product (Inventory tab) to plan them.
+                </div>
+                <field name="line_ids">
+                    <list editable="bottom" create="false" delete="false" decoration-muted="qty == 0">
+                        <field name="date_order" optional="show"/>
+                        <field name="order_id" readonly="1"/>
+                        <field name="batch_code" optional="show"/>
+                        <field name="product_id" readonly="1" context="{'display_default_code': False}"/>
+                        <field name="ordered_qty" optional="hide"/>
+                        <field name="unplanned_qty"/>
+                        <field name="uom_id" groups="uom.group_uom"/>
+                        <field name="unit_volume" optional="hide"/>
+                        <field name="qty"/>
+                        <field name="volume" sum="Total"/>
+                        <field name="klass" widget="badge"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" type="object" string="Load into Container" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_propose" type="object" string="Reset Proposal" class="btn-secondary"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

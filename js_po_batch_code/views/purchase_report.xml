@@ -5,9 +5,115 @@
             <div t-if="o.batch_code" class="mb-3">
                 <strong>Batch Code:</strong> <span t-field="o.batch_code"/>
                 <div>
-                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=50' % o.batch_code.replace('/', '%2F')"
-                         alt="Batch code barcode" style="max-height: 50px;"/>
+                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=40' % o.batch_code.replace('/', '%2F')"
+                         alt="Batch code barcode" style="max-height: 36px;"/>
                 </div>
+            </div>
+        </xpath>
+        <!-- Incoterm and Port of Loading are printed beside the Payment Terms at the end of the order -->
+        <xpath expr="//div[@id='informations']/div[@t-if='o.incoterm_id']" position="replace"/>
+        <!-- Required Week / Year: from the expected arrival (the order date when no arrival is set) -->
+        <xpath expr="//div[@id='informations']" position="inside">
+            <t t-set="required_date" t-value="o.date_planned or o.date_order"/>
+            <div t-if="required_date" class="col-2 bm-2">
+                <strong>Required Week:</strong>
+                <p class="m-0" t-out="'%02d' % required_date.isocalendar()[1]"/>
+            </div>
+            <div t-if="required_date" class="col-2 bm-2">
+                <strong>Required Year:</strong>
+                <p class="m-0" t-out="'%02d' % (required_date.isocalendar()[0] % 100)"/>
+            </div>
+        </xpath>
+        <xpath expr="//strong[contains(text(), 'Payment Terms')]" position="replace">
+            <table style="margin-top: 2px; border-collapse: collapse;">
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">Port of Loading :</td>
+                    <td style="padding: 2px 0;"><span t-field="o.port_of_loading"/></td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">INCO Terms :</td>
+                    <td style="padding: 2px 0;"><span t-if="o.incoterm_id" t-field="o.incoterm_id.code"/></td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">Payment Terms :</td>
+                    <td style="padding: 2px 0;"><span t-field="o.payment_term_id"/></td>
+                </tr>
+            </table>
+        </xpath>
+        <xpath expr="//span[@t-field='o.payment_term_id'][not(ancestor::table)]" position="replace"/>
+    </template>
+    <!-- The line table of the purchase order print: SKU, Description, Unit Price, Qty, Total Price, Unit CBM, Total CBM,
+         SKU Barcode, EAN Code, EAN Barcode. A kit shows its components under it. -->
+    <template id="report_purchaseorder_cbm" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//table[hasclass('o_main_table')]" position="before">
+            <t t-set="bc_url" t-value="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s'"/>
+        </xpath>
+        <xpath expr="//table[hasclass('o_main_table')]" position="attributes">
+            <attribute name="style">table-layout: fixed; width: 100%;</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='filtered_lines']" position="attributes">
+            <attribute name="t-value">o.order_line.filtered(lambda l: (l.display_type or l.product_qty != 0) and not l.is_kit_note)</attribute>
+        </xpath>
+        <xpath expr="//thead/tr" position="replace">
+            <tr style="">
+                <th name="th_sku" style="width: 17%; padding: 1px 8px;" class="text-start"><strong>SKU</strong></th>
+                <th name="th_description" style="width: 23%; padding: 1px 8px;" class="text-start"><strong>Description</strong></th>
+                <th name="th_price_unit" style="width: 9%; padding: 1px 8px;" class="text-end"><strong>Unit Price</strong></th>
+                <th name="th_quantity" style="width: 7%; padding: 1px 8px;" class="text-end"><strong>Qty</strong></th>
+                <th name="th_subtotal" style="width: 11%; padding: 1px 8px;" class="text-end"><strong>Total Price</strong></th>
+                <th name="th_unit_cbm" style="width: 7%; padding: 1px 8px;" class="text-end"><strong>Unit CBM</strong></th>
+                <th name="th_total_cbm" style="width: 8%; padding: 1px 8px;" class="text-end"><strong>Total CBM</strong></th>
+                <th name="th_ean" style="width: 18%; padding: 1px 8px 3px 14px;" class="text-start"><strong>EAN Code</strong></th>
+            </tr>
+        </xpath>
+        <xpath expr="//t[@t-foreach='filtered_lines']//t[@t-if='not line.display_type']" position="replace">
+            <t t-if="not line.display_type">
+                <td id="product" class="text-start" style="padding: 1px 8px;">
+                    <span t-field="line.product_id.default_code"/>
+                    <div><img t-if="line.product_id.default_code" t-att-src="bc_url % ('Code128', line.product_id.default_code, 400, 60)" style="width: 100%; height: 24px;"/></div>
+                </td>
+                <td class="text-start" style="padding: 1px 8px;">
+                    <span t-out="line.product_id.name"/>
+                    <span t-if="line.product_id.product_template_variant_value_ids" class="text-muted"
+                          t-out="'(%s)' % ', '.join(line.product_id.product_template_variant_value_ids.mapped('name'))"/>
+                </td>
+                <td class="text-end" style="padding: 1px 8px; white-space: nowrap;"><span t-field="line.price_unit"/></td>
+                <td class="text-end" style="padding: 1px 8px; white-space: nowrap;">
+                    <span t-field="line.product_qty"/>
+                    <span t-field="line.product_uom_id.name" groups="uom.group_uom"/>
+                </td>
+                <td class="text-end" style="padding: 1px 8px; white-space: nowrap;">
+                    <span t-field="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                </td>
+                <td class="text-end" style="padding: 1px 8px; white-space: nowrap;"><span t-out="line.unit_cbm" t-options='{"widget": "float", "precision": 4}'/></td>
+                <td class="text-end" style="padding: 1px 8px; white-space: nowrap;"><span t-out="line.total_cbm" t-options='{"widget": "float", "precision": 4}'/></td>
+                <td class="text-start" style="padding: 1px 8px 3px 14px;">
+                    <span t-field="line.ean_code"/>
+                    <div><img t-if="line.ean_code" t-att-src="bc_url % (line.product_id.ean_barcode_type(), line.ean_code, 400, 60)" style="width: 100%; height: 24px;"/></div>
+                </td>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-foreach='filtered_lines']/tr" position="after">
+            <tr t-foreach="line.kit_line_ids" t-as="kit" style="color: #d00000;">
+                <td style="color: #d00000; padding: 1px 8px;">
+                    <span t-field="kit.default_code"/>
+                    <div><img t-if="kit.default_code" t-att-src="bc_url % ('Code128', kit.default_code, 400, 60)" style="width: 100%; height: 24px;"/></div>
+                </td>
+                <td class="text-start ps-3" style="color: #d00000; padding: 1px 8px;">- <span t-out="kit.product_id.name"/></td>
+                <td style="color: #d00000;"/>
+                <td class="text-end" style="color: #d00000; padding: 1px 8px; white-space: nowrap;"><span t-field="kit.qty"/> <span t-field="kit.uom_id.name" groups="uom.group_uom"/></td>
+                <td style="color: #d00000;"/>
+                <td class="text-end" style="color: #d00000; padding: 1px 8px; white-space: nowrap;"><span t-out="kit.unit_cbm" t-options='{"widget": "float", "precision": 4}'/></td>
+                <td class="text-end" style="color: #d00000; padding: 1px 8px; white-space: nowrap;"><span t-out="kit.total_cbm" t-options='{"widget": "float", "precision": 4}'/></td>
+                <td class="text-start" style="color: #d00000; padding: 1px 8px;">
+                    <span t-field="kit.ean_code"/>
+                    <div><img t-if="kit.ean_code" t-att-src="bc_url % (kit.product_id.ean_barcode_type(), kit.ean_code, 400, 60)" style="width: 100%; height: 24px;"/></div>
+                </td>
+            </tr>
+        </xpath>
+        <xpath expr="//div[@id='total']" position="before">
+            <div class="mb-3 text-end">
+                <strong>Order CBM:</strong> <span t-field="o.total_cbm"/>
             </div>
         </xpath>
     </template>
@@ -16,8 +122,8 @@
             <div t-if="o.batch_code" class="mb-3">
                 <strong>Batch Code:</strong> <span t-field="o.batch_code"/>
                 <div>
-                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=50' % o.batch_code.replace('/', '%2F')"
-                         alt="Batch code barcode" style="max-height: 50px;"/>
+                    <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=400&amp;height=40' % o.batch_code.replace('/', '%2F')"
+                         alt="Batch code barcode" style="max-height: 36px;"/>
                 </div>
             </div>
         </xpath>

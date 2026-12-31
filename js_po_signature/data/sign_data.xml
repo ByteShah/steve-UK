@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sign_role_po_authorized" model="sign.item.role">
+        <field name="name">PO Authorized Signer</field>
+    </record>
+    <record id="sign_role_po_supplier" model="sign.item.role">
+        <field name="name">PO Supplier</field>
+    </record>
+</odoo>

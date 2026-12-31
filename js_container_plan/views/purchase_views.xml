@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_container_plan" model="ir.ui.view">
+        <field name="name">purchase.order.form.container.plan</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_containers" type="object" class="oe_stat_button" icon="fa-truck"
+                        invisible="not container_count">
+                    <field name="container_count" widget="statinfo" string="Containers"/>
+                </button>
+            </xpath>
+            <field name="partner_ref" position="after">
+                <label for="container_max_cbm"/>
+                <div class="o_row">
+                    <field name="container_max_cbm" readonly="state in ('cancel', 'done')" options="{'digits': [16, 2]}"/>
+                    <span class="text-muted">CBM (Max CBM on the print)</span>
+                </div>
+                <field name="container_status" invisible="state not in ('purchase', 'done')" widget="badge"
+                       decoration-success="container_status == 'full'" decoration-warning="container_status == 'partial'"/>
+                <field name="container_ids" widget="many2many_tags" invisible="not container_ids"/>
+            </field>
+            <xpath expr="//page[@name='products']" position="after">
+                <page string="Containers" name="containers" invisible="not container_line_ids">
+                    <field name="container_line_ids" readonly="1">
+                        <list>
+                            <field name="container_id"/>
+                            <field name="product_id" context="{'display_default_code': False}"/>
+                            <field name="qty" string="Loaded"/>
+                            <field name="received_qty"/>
+                            <field name="uom_id" string="Unit"/>
+                            <field name="volume"/>
+                            <field name="state" widget="badge" decoration-warning="state == 'full'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='qty_invoiced']" position="after">
+                <field name="container_names" string="Container" column_invisible="parent.state not in ('purchase', 'done')" optional="show"/>
+                <field name="container_qty" string="In Containers" column_invisible="parent.state not in ('purchase', 'done')" optional="hide"/>
+                <field name="container_status" string="Packing" column_invisible="parent.state not in ('purchase', 'done')" optional="show"
+                       widget="badge" decoration-success="container_status == 'full'" decoration-warning="container_status == 'partial'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_tree_container_plan" model="ir.ui.view">
+        <field name="name">purchase.order.list.container.plan</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="container_status" optional="show" widget="badge"
+                       decoration-success="container_status == 'full'" decoration-warning="container_status == 'partial'"/>
+                <field name="container_names" optional="show" width="170px"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="purchase_order_kpis_tree_container_plan" model="ir.ui.view">
+        <field name="name">purchase.order.kpis.list.container.plan</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="container_status" optional="show" widget="badge"
+                       decoration-success="container_status == 'full'" decoration-warning="container_status == 'partial'"/>
+                <field name="container_names" optional="show" width="170px"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="purchase_order_search_container_plan" model="ir.ui.view">
+        <field name="name">purchase.order.search.container.plan</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="container_line_ids" string="Container" filter_domain="[('container_line_ids.container_id.name', 'ilike', self)]"/>
+            </field>
+            <filter name="late_receipt" position="after">
+                <separator/>
+                <filter name="not_packed" string="Not Packed" domain="[('container_status', '=', 'none')]"/>
+                <filter name="partly_packed" string="Partly Packed" domain="[('container_status', '=', 'partial')]"/>
+                <filter name="fully_packed" string="Fully Packed" domain="[('container_status', '=', 'full')]"/>
+            </filter>
+            <filter name="vendor" position="after">
+                <filter name="group_packing" string="Packing" domain="[]" context="{'group_by': 'container_status'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="purchase_order_search_container_plan_po" model="ir.ui.view">
+        <field name="name">purchase.order.search.container.plan.po</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="container_line_ids" string="Container" filter_domain="[('container_line_ids.container_id.name', 'ilike', self)]"/>
+            </field>
+            <filter name="invoiced" position="after">
+                <separator/>
+                <filter name="not_packed" string="Not Packed" domain="[('container_status', '=', 'none')]"/>
+                <filter name="partly_packed" string="Partly Packed" domain="[('container_status', '=', 'partial')]"/>
+                <filter name="fully_packed" string="Fully Packed" domain="[('container_status', '=', 'full')]"/>
+            </filter>
+            <filter name="vendor" position="after">
+                <filter name="group_packing" string="Packing" domain="[]" context="{'group_by': 'container_status'}"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

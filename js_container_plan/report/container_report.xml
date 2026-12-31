@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_container" model="ir.actions.report">
+        <field name="name">Packing List</field>
+        <field name="model">plan.container</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">js_container_plan.report_container_document</field>
+        <field name="report_file">js_container_plan.report_container_document</field>
+        <field name="print_report_name">'Packing List - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_plan_container"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_container_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Packing List <span t-field="o.name"/></h2>
+                        <div class="row mb-3">
+                            <div class="col-4"><strong>Container / Tracking No.</strong><br/><span t-field="o.tracking_ref"/></div>
+                            <div class="col-4"><strong>Expected Arrival</strong><br/><span t-field="o.expected_arrival"/></div>
+                            <div class="col-4"><strong>Capacity / Used</strong><br/>
+                                <span t-field="o.capacity"/> / <span t-field="o.used_volume"/> <span t-field="o.volume_uom_name"/>
+                                (<span t-esc="'%.1f' % o.fill_percent"/>%)</div>
+                        </div>
+                        <div class="row mb-3" t-if="o.port_of_loading or o.incoterm_names or o.payment_term_names">
+                            <div class="col-4"><strong>Port of Loading</strong><br/><span t-field="o.port_of_loading"/></div>
+                            <div class="col-4"><strong>Incoterms</strong><br/><span t-field="o.incoterm_names"/></div>
+                            <div class="col-4"><strong>Payment Terms</strong><br/><span t-field="o.payment_term_names"/></div>
+                        </div>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Order</th><th>Batch Code</th><th>Vendor</th><th>Product</th>
+                                    <th class="text-end">Quantity</th><th class="text-end">Received</th><th class="text-end">Volume</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td><span t-field="l.order_id"/></td>
+                                    <td><span t-field="l.batch_code"/></td>
+                                    <td><span t-field="l.partner_id"/></td>
+                                    <td><span t-field="l.product_id"/></td>
+                                    <td class="text-end"><span t-field="l.qty"/> <span t-field="l.uom_id"/></td>
+                                    <td class="text-end"><span t-field="l.received_qty"/></td>
+                                    <td class="text-end"><span t-field="l.volume"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <!-- Max CBM (the container size) with the CBM of this order, boxed, at the top right beside the batch code -->
+    <template id="report_purchaseorder_max_cbm" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//strong[text()='Order CBM:']/.." position="replace"/>
+        <xpath expr="//div[@t-if='o.batch_code']" position="before">
+            <div style="float: right; text-align: left; margin-bottom: 4px; page-break-inside: avoid;">
+                <table style="border: 2px solid #333; border-collapse: collapse; margin-left: auto;">
+                    <tr>
+                        <td style="text-align: right; padding: 3px 8px 0 14px; white-space: nowrap;"><strong>MAX CBM :</strong></td>
+                        <td style="text-align: right; padding: 3px 14px 0 8px;"><span t-out="o.container_print_max_cbm" t-options='{"widget": "float", "precision": 2}'/></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: right; padding: 0 8px 3px 14px; white-space: nowrap;"><strong>ORDER CBM :</strong></td>
+                        <td style="text-align: right; padding: 0 14px 3px 8px;"><span t-out="o.total_cbm" t-options='{"widget": "float", "precision": 2}'/></td>
+                    </tr>
+                </table>
+                <div style="margin-top: 2px; white-space: nowrap;">(allow ±5% of 'Max CBM')</div>
+            </div>
+        </xpath>
+        <xpath expr="//div[@t-if='o.batch_code']" position="after">
+            <div style="clear: both;"/>
+        </xpath>
+    </template>
+</odoo>

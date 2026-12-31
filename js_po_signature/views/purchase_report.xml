@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_purchaseorder_signatures" inherit_id="purchase.report_purchaseorder_document">
+        <!-- the order that is sent for signature always reads Purchase Order, as the confirmed print does -->
+        <xpath expr="//t[@t-set='layout_document_title']/t[1]" position="attributes">
+            <attribute name="t-if">o.state in ['draft', 'sent', 'to approve'] and not o.env.context.get('po_sign_print')</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='layout_document_title']/t[2]" position="attributes">
+            <attribute name="t-if">o.state == 'purchase' or (o.env.context.get('po_sign_print') and o.state != 'cancel')</attribute>
+        </xpath>
+        <xpath expr="//div[@id='informations']/div[@t-elif='o.date_order']/strong" position="replace">
+            <strong><t t-if="o.env.context.get('po_sign_print')">Order Date:</t><t t-else="">Order Deadline:</t></strong>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div style="width: 50%; margin-left: auto; margin-top: 12px; page-break-inside: avoid;">
+            <table style="font-size: 8pt; margin-top: 6px; border-collapse: collapse; margin-left: auto;">
+                <t t-if="o.company_id.po_require_authorization">
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap; vertical-align: bottom;"><t t-out="o.company_id.name"/> Signature :</td>
+                    <td style="padding: 2px 0;">
+                        <a href="https://signature.box/authorized-box"
+                           style="display: block; width: 230px; height: 26px; border-bottom: 1px dotted #000; text-decoration: none; color: inherit; text-align: left;">
+                            <img t-if="o.authorized_signature" t-att-src="image_data_uri(o.authorized_signature)" style="max-height: 28px; max-width: 100%;"/>
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">Name :</td>
+                    <td style="padding: 2px 0;">
+                        <a href="https://signature.box/authorized-name"
+                           style="display: block; width: 230px; height: 16px; text-decoration: none; color: inherit;"><span t-if="o.authorized_by_id" t-out="o.authorized_by_id.name"/></a>
+                    </td>
+                </tr>
+                </t>
+                <tr t-if="o.company_id.po_require_authorization and o.company_id.po_require_supplier_signature"><td colspan="2" style="height: 10px;"/></tr>
+                <t t-if="o.company_id.po_require_supplier_signature">
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap; vertical-align: bottom;">Supplier Signature :</td>
+                    <td style="padding: 2px 0;">
+                        <a href="https://signature.box/supplier-box"
+                           style="display: block; width: 230px; height: 26px; border-bottom: 1px dotted #000; text-decoration: none; color: inherit;"/>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="text-align: right; padding: 2px 8px 2px 0; white-space: nowrap;">Name :</td>
+                    <td style="padding: 2px 0;">
+                        <a href="https://signature.box/supplier-name"
+                           style="display: block; width: 230px; height: 16px; text-decoration: none; color: inherit;"/>
+                    </td>
+                </tr>
+                </t>
+            </table>
+            </div>
+        </xpath>
+    </template>
+</odoo>

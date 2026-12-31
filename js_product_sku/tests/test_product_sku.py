@@ -269,3 +269,44 @@ class TestProductSku(TransactionCase):
         self.assertEqual(variant.default_code, "CUSTOM-01")
         tracking = product.message_ids.tracking_value_ids.filtered(lambda t: t.field_id.name == "default_code")
         self.assertEqual((tracking.old_value_char, tracking.new_value_char), (sku, "CUSTOM-01"))
+
+
+@tagged("post_install", "-at_install")
+class TestProductEan(TransactionCase):
+
+    def _product(self, name="EAN test", **vals):
+        return self.env["product.template"].create(dict({"name": name}, **vals))
+
+    def test_ean_is_saved_on_the_variant_and_searchable(self):
+        tmpl = self._product(ean_code="3014260115531")
+        self.assertEqual(tmpl.product_variant_id.ean_code, "3014260115531")
+        self.assertEqual(self.env["product.template"].search([("ean_code", "=", "3014260115531")]), tmpl)
+        self.assertEqual(self.env["product.product"].search([("ean_code", "=", "3014260115531")]), tmpl.product_variant_id)
+
+    def test_ean_does_not_touch_barcode(self):
+        tmpl = self._product(ean_code="3014260115531")
+        self.assertFalse(tmpl.barcode)
+
+    def test_ean_must_be_digits_of_a_known_length(self):
+        for bad in ("12345", "30142601155AB", "3014 2601 1553", "301426011553144"):
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                self._product(ean_code=bad)
+        for good in ("96385074", "036000291452", "3014260115531", "10036000291459"):
+            self._product(name="ok " + good, ean_code=good)
+
+    def test_ean_is_unique(self):
+        self._product(ean_code="3014260115531")
+        with self.assertRaises(Exception), mute_logger("odoo.sql_db"), self.cr.savepoint():
+            self._product(name="other", ean_code="3014260115531")
+
+    def test_wrong_check_digit_only_warns(self):
+        tmpl = self._product(ean_code="3014260115532")  # saved without an error
+        result = tmpl._onchange_ean_code()
+        self.assertIn("warning", result)
+        good = self._product(name="good", ean_code="3014260115531")
+        self.assertFalse(good._onchange_ean_code())
+
+    def test_variants_have_their_own_ean(self):
+        tmpl = self._product()
+        tmpl.product_variant_id.ean_code = "8076809513456"
+        self.assertEqual(tmpl.ean_code, "8076809513456")

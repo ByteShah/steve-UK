@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_po_signature" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.po.signature</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='purchase_setting_container']" position="after">
+                <block title="Signatures" name="po_signature_setting_container">
+                    <setting id="po_require_authorization_setting" string="Authorized Signature before Confirm"
+                             help="An order cannot be confirmed until an authorized person has signed it through Sign.">
+                        <field name="po_require_authorization"/>
+                    </setting>
+                    <setting id="po_require_supplier_signature_setting" string="Supplier Signature before Confirm"
+                             help="An order cannot be confirmed until the supplier has signed it through Sign.">
+                        <field name="po_require_supplier_signature"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

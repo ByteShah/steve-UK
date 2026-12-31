@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_signature" model="ir.ui.view">
+        <field name="name">purchase.order.form.signature</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@id='draft_confirm']" position="before">
+                <button name="action_request_authorization" type="object" class="oe_highlight"
+                        string="Get Authorized Signature"
+                        invisible="not require_authorization or state not in ('draft', 'sent') or authorization_state != 'none'"/>
+                <button name="action_open_authorization_request" type="object"
+                        string="Open Signature Request"
+                        invisible="not require_authorization or state not in ('draft', 'sent') or authorization_state != 'pending'"/>
+            </xpath>
+            <xpath expr="//header/button[@id='draft_confirm']" position="before">
+                <field name="require_authorization" invisible="1"/>
+                <field name="require_supplier_signature" invisible="1"/>
+                <button name="action_send_supplier_signature" type="object" class="oe_highlight"
+                        string="Send for Supplier Signature"
+                        invisible="not require_supplier_signature or state not in ('draft', 'sent', 'purchase', 'done') or supplier_sign_state in ('sent', 'signed') or (require_authorization and authorization_state != 'authorized')"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_supplier_request" type="object" class="oe_stat_button" icon="fa-pencil-square-o"
+                        invisible="not require_supplier_signature or not supplier_sign_request_id">
+                    <field name="supplier_sign_state" widget="statinfo" string="Supplier Signature"/>
+                </button>
+            </xpath>
+            <field name="port_of_loading" position="after">
+                <field name="authorizer_id" options="{'no_create': True}" invisible="not require_authorization"
+                       readonly="authorization_state != 'none' or state not in ('draft', 'sent')"/>
+                <field name="authorization_state" widget="badge" invisible="not require_authorization"
+                       decoration-success="authorization_state == 'authorized'"
+                       decoration-warning="authorization_state == 'pending'"
+                       decoration-muted="authorization_state == 'none'"/>
+                <field name="authorized_by_id" invisible="not require_authorization or authorization_state != 'authorized'"/>
+                <field name="authorized_on" invisible="not require_authorization or authorization_state != 'authorized'"/>
+                <field name="supplier_signer_id" options="{'no_create': True}" invisible="not require_supplier_signature"
+                       readonly="supplier_sign_state in ('sent', 'signed')"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="purchase_order_tree_signature" model="ir.ui.view">
+        <field name="name">purchase.order.list.signature</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="authorization_state" widget="badge" optional="show"
+                       decoration-success="authorization_state == 'authorized'"
+                       decoration-warning="authorization_state == 'pending'"/>
+                <field name="supplier_sign_state" widget="badge" optional="show"
+                       decoration-success="supplier_sign_state == 'signed'"
+                       decoration-warning="supplier_sign_state == 'sent'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

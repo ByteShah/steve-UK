@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_container_plan" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.container.plan</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='purchase_setting_container']" position="after">
+                <block title="Containers" name="container_plan_setting_container">
+                    <setting id="container_capacity_setting" string="Default Container Capacity"
+                             help="Volume of every new container. You can still change it on a single container.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <field name="container_capacity" class="col-lg-3 oe_inline"/>
+                                <field name="container_volume_uom_name" class="col-lg-2 oe_inline" readonly="1"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="container_auto_plan_setting" string="Plan Containers Automatically"
+                             help="A confirmed order gets its containers on its own, in the container size set on the order. They are updated when the order is saved.">
+                        <field name="container_auto_plan"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -29,7 +29,7 @@ class TestTransient(TestStockCommon):
                 **({"product_uom_id": uom.id} if uom else {}),
             })],
         })
-        order.button_confirm()
+        order.with_context(skip_ean_sku_check=True, skip_po_authorization=True).button_confirm()
         return order, order.picking_ids
 
     def _ship(self, picking, qty, **values):

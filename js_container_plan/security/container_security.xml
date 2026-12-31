@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="plan_container_company_rule" model="ir.rule">
+        <field name="name">Container: multi-company</field>
+        <field name="model_id" ref="model_plan_container"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="plan_container_line_company_rule" model="ir.rule">
+        <field name="name">Container Line: multi-company</field>
+        <field name="model_id" ref="model_plan_container_line"/>
+        <field name="domain_force">['|', ('container_id.company_id', '=', False), ('container_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

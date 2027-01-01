@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_factory_info" model="ir.ui.view">
+        <field name="name">res.partner.form.factory.info</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="purchase.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <group name="purchase" position="inside">
+                <field name="factory_customer"/>
+                <field name="fob_port"/>
+                <field name="info_source"/>
+            </group>
+        </field>
+    </record>
+</odoo>

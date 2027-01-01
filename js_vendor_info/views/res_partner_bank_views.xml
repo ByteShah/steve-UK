@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_bank_form_factory_info" model="ir.ui.view">
+        <field name="name">res.partner.bank.form.factory.info</field>
+        <field name="model">res.partner.bank</field>
+        <field name="inherit_id" ref="base.view_partner_bank_form"/>
+        <field name="arch" type="xml">
+            <field name="clearing_number" position="after">
+                <field name="branch_code"/>
+                <field name="account_kind"/>
+            </field>
+        </field>
+    </record>
+</odoo>

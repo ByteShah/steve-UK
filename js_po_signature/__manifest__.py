@@ -1,6 +1,6 @@
 {
     "name": "Purchase Order Signatures",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "category": "Inventory/Purchase",
     "summary": "Authorized signature before a purchase order is confirmed, then the supplier signs through Sign",
     "description": """
@@ -18,6 +18,11 @@ emails and the signed documents are done by the standard Sign app.
         "views/res_config_settings_views.xml",
         "views/purchase_report.xml",
     ],
+    "assets": {
+        "web.assets_backend": ["js_po_signature/static/src/sign_frame_off.js"],
+        "web.assets_frontend": ["js_po_signature/static/src/sign_frame_off.js"],
+        "sign.assets_public_sign": ["js_po_signature/static/src/sign_frame_off.js"],
+    },
     "installable": True,
     "application": False,
 }
